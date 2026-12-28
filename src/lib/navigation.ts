@@ -7,6 +7,7 @@ import {
   Users,
   Building2,
   Target,
+  FileText,
   Bot,
   Settings,
   type LucideIcon,
@@ -67,6 +68,12 @@ export const navItems: NavItem[] = [
     href: "/opportunities",
     icon: Target,
     description: "Pipeline & deals",
+  },
+  {
+    label: "Documents",
+    href: "/documents",
+    icon: FileText,
+    description: "Search your Drive files",
   },
   {
     label: "AI Agents",

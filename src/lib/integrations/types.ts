@@ -19,6 +19,8 @@ export interface SyncResult {
   upserts: number;
   /** Human-in-the-loop suggestions created this run (e.g. Gmail triage). */
   suggestions?: number;
+  /** Items left for the next run (time limit reached, or failed). */
+  remaining?: number;
 }
 
 export interface HealthResult {

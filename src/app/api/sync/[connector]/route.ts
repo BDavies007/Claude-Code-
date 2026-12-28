@@ -5,6 +5,8 @@ import { authenticateScheduler } from "@/lib/scheduler-auth";
 import type { SyncConnector } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
+// A Drive run may read files for up to 40 seconds.
+export const maxDuration = 60;
 
 const VALID: SyncConnector[] = ["gcal", "gmail", "gdrive"];
 

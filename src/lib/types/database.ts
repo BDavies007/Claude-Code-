@@ -178,6 +178,7 @@ export type SyncState = {
   user_id: string;
   connector: SyncConnector;
   cursor: string | null;
+  config: { folderId?: string; folderName?: string };
   last_synced_at: string | null;
   status: "idle" | "running" | "error";
   last_error: string | null;
@@ -216,8 +217,23 @@ export type Document = {
   drive_file_id: string | null;
   web_url: string | null;
   content: string | null;
+  source_modified_at: string | null;
+  embedding_model: string | null;
+  index_note: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** One search hit: a document and its best-matching passage. */
+export type DocumentMatch = {
+  document_id: string;
+  title: string;
+  web_url: string | null;
+  source: string | null;
+  mime_type: string | null;
+  source_modified_at: string | null;
+  snippet: string;
+  score: number;
 }
 
 export type DocumentChunk = {
@@ -281,7 +297,33 @@ export type Database = {
       suggestions: TableShape<Suggestion>;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      save_drive_document: {
+        Args: {
+          p_user_id: string;
+          p_file: Record<string, string | null>;
+          p_chunks: { content: string; embedding: string | null }[];
+          p_model: string | null;
+        };
+        Returns: string;
+      };
+      remove_drive_documents: {
+        Args: { p_user_id: string; p_file_ids: string[] };
+        Returns: number;
+      };
+      search_documents_by_meaning: {
+        Args: {
+          query_embedding: string;
+          query_model: string;
+          match_count?: number;
+        };
+        Returns: DocumentMatch[];
+      };
+      search_documents_by_words: {
+        Args: { query_text: string; match_count?: number };
+        Returns: DocumentMatch[];
+      };
+    };
     Enums: {
       task_status: TaskStatus;
       task_priority: TaskPriority;

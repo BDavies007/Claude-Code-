@@ -38,12 +38,12 @@ export const CONNECTORS: ConnectorMeta[] = [
     name: "Google Drive",
     provider: "google",
     description:
-      "Index documents for context and semantic search (pgvector RAG).",
+      "Read one folder you choose, so you can search its files by meaning.",
     target: "Documents",
     scopes: ["https://www.googleapis.com/auth/drive.readonly"],
     accent: "emerald",
-    live: false,
-    phase: "Phase 2",
+    live: true,
+    phase: "Live",
   },
   {
     key: "gmail",
