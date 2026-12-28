@@ -2,10 +2,12 @@ import { createServiceClient } from "@/lib/supabase/service";
 import type { Connector, SyncResult } from "./types";
 import type { SyncConnector } from "@/lib/types/database";
 import { calendarConnector } from "./google/calendar";
+import { driveConnector } from "./google/drive";
 
-/** Live connector implementations. Drive/Gmail land in Phase 2 / 4. */
+/** Live connector implementations. Gmail lands in Phase 4. */
 const CONNECTORS: Partial<Record<SyncConnector, Connector>> = {
   gcal: calendarConnector,
+  gdrive: driveConnector,
 };
 
 export function isConnectorLive(key: SyncConnector): boolean {

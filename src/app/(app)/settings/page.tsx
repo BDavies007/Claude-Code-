@@ -13,6 +13,8 @@ import { ProfileForm } from "@/components/settings/profile-form";
 import { IntegrationsPanel } from "@/components/settings/integrations-panel";
 
 export const dynamic = "force-dynamic";
+// "Sync now" runs from this page and may read many Drive files.
+export const maxDuration = 60;
 
 export default async function SettingsPage({
   searchParams,
@@ -23,7 +25,7 @@ export default async function SettingsPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [{ data: profile }, { data: googleAccount }] = await Promise.all([
+  const [{ data: profile }, { data: googleAccount }, { data: driveState }] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name, title, company_name")
@@ -34,6 +36,12 @@ export default async function SettingsPage({
       .select("email, status")
       .eq("user_id", user!.id)
       .eq("provider", "google")
+      .maybeSingle(),
+    supabase
+      .from("sync_state")
+      .select("config")
+      .eq("user_id", user!.id)
+      .eq("connector", "gdrive")
       .maybeSingle(),
   ]);
 
@@ -90,6 +98,7 @@ export default async function SettingsPage({
                 email={googleAccount?.email ?? null}
                 configured={!!process.env.GOOGLE_CLIENT_ID}
                 notice={googleNotice}
+                driveFolder={driveState?.config?.folderName ?? null}
               />
             </CardContent>
           </Card>

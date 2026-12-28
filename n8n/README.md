@@ -52,8 +52,8 @@ that user with the same code a manual "Sync now" uses.
 ## Workflows
 
 - **`workflows/google-sync.json`** — schedule trigger (every 15 min) → fan out
-  to `/api/sync/gcal`. The Drive and Gmail steps are disabled until those
-  connectors are live.
+  to `/api/sync/gcal` and `/api/sync/gdrive`. The Gmail step is disabled until
+  that connector is live.
 - **`workflows/daily-brief.json`** — schedule trigger (07:00 daily) →
   `/api/daily-brief`.
 

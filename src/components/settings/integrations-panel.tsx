@@ -5,9 +5,14 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plug, Check, X, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { CONNECTORS } from "@/lib/integrations/registry";
-import { disconnectGoogle, syncNow } from "@/lib/actions/integrations";
+import {
+  disconnectGoogle,
+  saveDriveFolder,
+  syncNow,
+} from "@/lib/actions/integrations";
 import type { SyncConnector } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +27,7 @@ interface IntegrationsPanelProps {
   email: string | null;
   configured: boolean;
   notice?: string | null;
+  driveFolder?: string | null;
 }
 
 export function IntegrationsPanel({
@@ -29,6 +35,7 @@ export function IntegrationsPanel({
   email,
   configured,
   notice,
+  driveFolder,
 }: IntegrationsPanelProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -52,9 +59,21 @@ export function IntegrationsPanel({
     if (result?.error) {
       setSyncMsg(result.error);
     } else {
-      setSyncMsg("Sync complete.");
+      setSyncMsg(
+        result?.remaining
+          ? `Synced so far. ${result.remaining} left, so sync again to continue.`
+          : "Sync complete.",
+      );
       router.refresh();
     }
+  }
+
+  async function chooseFolder(form: FormData) {
+    setBusy(true);
+    const result = await saveDriveFolder(String(form.get("folder") ?? ""));
+    setBusy(false);
+    setSyncMsg(result.error ?? "Drive folder saved.");
+    if (!result.error) router.refresh();
   }
 
   return (
@@ -140,7 +159,9 @@ export function IntegrationsPanel({
                 variant="outline"
                 size="sm"
                 onClick={() => runSync(c.key)}
-                disabled={syncing !== null}
+                disabled={
+                  syncing !== null || (c.key === "gdrive" && !driveFolder)
+                }
               >
                 {syncing === c.key ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -158,11 +179,37 @@ export function IntegrationsPanel({
         ))}
       </ul>
 
+      {connected && (
+        <form action={chooseFolder} className="mt-4 space-y-2">
+          <label htmlFor="drive-folder" className="text-sm font-medium">
+            Drive folder to sync
+          </label>
+          <div className="flex gap-2">
+            <Input
+              id="drive-folder"
+              name="folder"
+              required
+              placeholder="Paste a Google Drive folder link"
+            />
+            <Button type="submit" variant="outline" size="sm" disabled={busy}>
+              Save
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {driveFolder ? `Syncing "${driveFolder}". ` : ""}
+            Only this folder and its subfolders are read. Their text is sent to
+            OpenAI to make search by meaning work, if an OpenAI key is set.
+            Changing folder removes the old folder&apos;s files from Documents
+            at the next sync.
+          </p>
+        </form>
+      )}
+
       {syncMsg && (
         <p
           className={cn(
             "mt-3 rounded-md border px-3 py-2 text-sm",
-            syncMsg === "Sync complete."
+            /^(Sync|Drive folder saved)/.test(syncMsg)
               ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
               : "border-red-500/30 bg-red-500/10 text-red-400",
           )}

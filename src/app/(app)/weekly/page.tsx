@@ -49,7 +49,7 @@ export default async function WeeklyPage({
         )}
       </PageHeader>
 
-      <p className="mb-8 text-sm text-muted-foreground">
+      <div className="mb-8 text-sm text-muted-foreground">
         {saved?.finalised_at ? (
           <Badge variant="success">Finished {formatDate(saved.finalised_at)}</Badge>
         ) : report.as_of < report.week_end ? (
@@ -57,7 +57,7 @@ export default async function WeeklyPage({
         ) : (
           "Not finished yet."
         )}
-      </p>
+      </div>
 
       <div className="space-y-8">
         <List title="Wins" items={report.wins} empty="None recorded." />

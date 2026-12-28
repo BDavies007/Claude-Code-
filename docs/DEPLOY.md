@@ -47,7 +47,7 @@ Set these in **Vercel → Project → Settings → Environment Variables**
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅       | Supabase anon/public key                         |
 | `NEXT_PUBLIC_SITE_URL`          | ✅       | Your deployed URL, e.g. `https://your-app.vercel.app` |
 | `ANTHROPIC_API_KEY`             | For Talk | Powers the Talk page and the Anthropic daily brief |
-| `OPENAI_API_KEY`                | ⬜       | Enables the OpenAI provider (used if no Anthropic key) |
+| `OPENAI_API_KEY`                | ⬜       | Enables Documents search by meaning (sends synced file text to OpenAI), and the daily brief if no Anthropic key |
 | `ANTHROPIC_MODEL`               | ⬜       | Override default model                           |
 | `OPENAI_MODEL`                  | ⬜       | Override default model                           |
 

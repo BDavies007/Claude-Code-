@@ -248,14 +248,23 @@ src/lib/integrations/
 - **Later (two-way):** create/patch Google events from the Meetings UI.
 
 ### 6.2 Google Drive → Documents (+ semantic search)
-- **Read:** `changes.list` with `pageToken` (incremental); seed from
-  `files.list` scoped to relevant folders/MIME types.
-- **Extract:** export Google Docs/Sheets/Slides as text; parse PDFs/text for
-  content; store metadata for everything.
-- **Embed:** chunk content → embeddings → `document_chunks` (pgvector). Powers
-  RAG for the brief and a future global semantic search.
-- **Idempotency:** `external_links(source='gdrive', external_id=file.id)`;
-  re-embed only when `modifiedTime` changes.
+
+Live in `google/drive.ts`, read-only, limited to **one folder** the user picks
+in Settings (stored in `sync_state.config`).
+
+- **Read:** each run lists the folder tree (metadata only) and compares it with
+  `documents`. New or edited files are read, files that left are removed. This
+  replaces the planned `changes.list` cursor: it also catches moves and lost
+  access, and needs no token recovery. A failed listing removes nothing.
+- **Extract:** Google Docs and Slides, Sheets (first sheet only), PDF, Word and
+  text files up to 20 MB. Other types and scans are findable by title only.
+- **Embed:** text goes to OpenAI in ~1,500-character passages, stored in
+  `document_chunks`. Without `OPENAI_API_KEY` nothing is sent and search matches
+  words instead. Adding a key later embeds existing files at the next sync.
+- **Limits:** a run stops starting new files after 40 seconds and the next run
+  carries on. At most 400 passages per file are searchable.
+- **Idempotency:** `save_drive_document()` writes the document, its passages and
+  its `external_links` row together.
 
 ### 6.3 Gmail → Task & Contact suggestions (human-in-loop)
 - **Read:** incremental via `history.list` (`historyId`); seed with a bounded
