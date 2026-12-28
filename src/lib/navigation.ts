@@ -9,6 +9,9 @@ import {
   Target,
   Bot,
   Settings,
+  MessageCircle,
+  Compass,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +28,24 @@ export const navItems: NavItem[] = [
     href: "/dashboard",
     icon: LayoutDashboard,
     description: "Today at a glance",
+  },
+  {
+    label: "Talk",
+    href: "/talk",
+    icon: MessageCircle,
+    description: "Set goals and log progress by chatting",
+  },
+  {
+    label: "Journey",
+    href: "/journey",
+    icon: Compass,
+    description: "Your areas, goals and measures",
+  },
+  {
+    label: "Weekly Update",
+    href: "/weekly",
+    icon: FileText,
+    description: "The formal record of each week",
   },
   {
     label: "Daily Brief",

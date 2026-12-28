@@ -22,7 +22,9 @@ insert into auth.users (
   id, instance_id, aud, role, email,
   encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data,
-  created_at, updated_at
+  created_at, updated_at,
+  -- Supabase Auth cannot read nulls in these.
+  confirmation_token, recovery_token, email_change, email_change_token_new
 )
 values (
   '00000000-0000-0000-0000-0000000000c0',
@@ -33,7 +35,8 @@ values (
   now(),
   '{"provider":"email","providers":["email"]}',
   '{"full_name":"Elena Marsh"}',
-  now(), now()
+  now(), now(),
+  '', '', '', ''
 )
 on conflict (id) do nothing;
 

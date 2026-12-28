@@ -46,7 +46,7 @@ Set these in **Vercel → Project → Settings → Environment Variables**
 | `NEXT_PUBLIC_SUPABASE_URL`      | ✅       | Supabase Project URL                             |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅       | Supabase anon/public key                         |
 | `NEXT_PUBLIC_SITE_URL`          | ✅       | Your deployed URL, e.g. `https://your-app.vercel.app` |
-| `ANTHROPIC_API_KEY`             | ⬜       | Enables the Anthropic daily-brief provider       |
+| `ANTHROPIC_API_KEY`             | For Talk | Powers the Talk page and the Anthropic daily brief |
 | `OPENAI_API_KEY`                | ⬜       | Enables the OpenAI provider (used if no Anthropic key) |
 | `ANTHROPIC_MODEL`               | ⬜       | Override default model                           |
 | `OPENAI_MODEL`                  | ⬜       | Override default model                           |
@@ -80,7 +80,11 @@ This lets email confirmation / OAuth callbacks return to the deployed app.
 
 1. Visit your deployment → you should be redirected to `/login`.
 2. Sign up and land on the dashboard.
-3. Open **Daily Brief → Generate brief** to confirm the AI endpoint works.
+3. Open **Talk**, tell it one goal, and check that it appears on **Journey**.
+4. Open **Daily Brief → Generate brief** to confirm the AI endpoint works.
+5. When your own account exists, turn off new sign-ups in Supabase
+   (**Authentication → Sign In / Providers**) so nobody else can join and use
+   your Anthropic key.
 
 ---
 

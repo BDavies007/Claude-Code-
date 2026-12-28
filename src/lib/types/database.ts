@@ -25,6 +25,8 @@ export type Profile = {
   title: string | null;
   company_name: string | null;
   avatar_url: string | null;
+  /** Who the owner wants to become, in their own words. */
+  vision: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -242,6 +244,97 @@ export type Suggestion = {
   updated_at: string;
 }
 
+// ── Life OS (0003) ──────────────────────────────────────────────────
+export type MeasureKind = "number" | "duration" | "yes_no";
+export type MeasureDirection = "up" | "down";
+export type MeasureSummary = "latest" | "best" | "total";
+export type GoalStatus = "active" | "achieved" | "paused" | "dropped";
+
+export type LifeArea = {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type Measure = {
+  id: string;
+  user_id: string;
+  area_id: string;
+  name: string;
+  kind: MeasureKind;
+  unit: string | null;
+  direction: MeasureDirection;
+  summary: MeasureSummary;
+  weekly_target: number | null;
+  started_on: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type MeasureEntry = {
+  id: string;
+  user_id: string;
+  measure_id: string;
+  entry_date: string;
+  /** Seconds for a duration; 1 or 0 for yes/no. */
+  value: number;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type Goal = {
+  id: string;
+  user_id: string;
+  area_id: string;
+  measure_id: string | null;
+  title: string;
+  why: string | null;
+  start_date: string;
+  target_date: string;
+  baseline_value: number | null;
+  target_value: number | null;
+  status: GoalStatus;
+  status_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type JournalEntry = {
+  id: string;
+  user_id: string;
+  entry_date: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ChatMessage = {
+  id: string;
+  user_id: string;
+  role: "user" | "assistant";
+  body: string;
+  changes: unknown;
+  created_at: string;
+}
+
+export type WeeklyUpdate = {
+  id: string;
+  user_id: string;
+  week_start: string;
+  report: unknown;
+  reflection: string | null;
+  next_focus: string | null;
+  finalised_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 // ── Convenience joins ───────────────────────────────────────────────
 export type ContactWithCompany = Contact & { company: Company | null };
 export type MeetingWithCompany = Meeting & { company: Company | null };
@@ -279,6 +372,13 @@ export type Database = {
       documents: TableShape<Document>;
       document_chunks: TableShape<DocumentChunk>;
       suggestions: TableShape<Suggestion>;
+      life_areas: TableShape<LifeArea>;
+      measures: TableShape<Measure>;
+      measure_entries: TableShape<MeasureEntry>;
+      goals: TableShape<Goal>;
+      journal_entries: TableShape<JournalEntry>;
+      chat_messages: TableShape<ChatMessage>;
+      weekly_updates: TableShape<WeeklyUpdate>;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };
