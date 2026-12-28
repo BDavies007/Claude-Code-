@@ -313,6 +313,9 @@ export function ResourceManager<T>({
   );
 }
 
+// Radix Select rejects an empty item value, so "none" needs a stand-in.
+const NONE = "__none__";
+
 function FieldInput({
   field,
   value,
@@ -334,14 +337,18 @@ function FieldInput({
     );
   }
   if (field.type === "select") {
+    const hasNone = field.options?.some((o) => o.value === "");
     return (
-      <Select value={value} onValueChange={onChange}>
+      <Select
+        value={value || (hasNone ? NONE : "")}
+        onValueChange={(v) => onChange(v === NONE ? "" : v)}
+      >
         <SelectTrigger id={field.name}>
           <SelectValue placeholder={field.placeholder ?? "Select…"} />
         </SelectTrigger>
         <SelectContent>
           {field.options?.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
+            <SelectItem key={opt.value} value={opt.value || NONE}>
               {opt.label}
             </SelectItem>
           ))}

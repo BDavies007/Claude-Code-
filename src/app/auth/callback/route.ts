@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const requested = searchParams.get("next") ?? "/dashboard";
+  // Same-site paths only: "@evil.example" or "//evil.example" would leave the app.
+  const next = /^\/(?![/\\])/.test(requested) ? requested : "/dashboard";
 
   if (code) {
     const supabase = createClient();

@@ -15,6 +15,7 @@ import { SectionCard } from "@/components/dashboard/section-card";
 import { PriorityBadge, RiskLevelBadge, DecisionStatusBadge } from "@/components/shared/status-badges";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
+import { APP_TIMEZONE, hourNow } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,8 @@ export default async function DashboardPage() {
           {greeting}, {firstName}.
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {new Date().toLocaleDateString("en-US", {
+          {new Date().toLocaleDateString("en-GB", {
+            timeZone: APP_TIMEZONE,
             weekday: "long",
             month: "long",
             day: "numeric",
@@ -216,7 +218,7 @@ function rank(p: string) {
 }
 
 function greetingForNow() {
-  const h = new Date().getHours();
+  const h = hourNow();
   if (h < 12) return "Good morning";
   if (h < 18) return "Good afternoon";
   return "Good evening";

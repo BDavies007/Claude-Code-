@@ -9,6 +9,7 @@ import {
 } from "@/components/shared/resource-manager";
 import { MeetingStatusBadge } from "@/components/shared/status-badges";
 import { formatDateTime } from "@/lib/utils";
+import { utcToLocal } from "@/lib/dates";
 import {
   createMeeting,
   updateMeeting,
@@ -17,12 +18,6 @@ import {
 import type { MeetingWithCompany } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
-
-/** Convert an ISO timestamp to the value a datetime-local input expects. */
-function toLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  return new Date(iso).toISOString().slice(0, 16);
-}
 
 export default async function MeetingsPage() {
   const supabase = createClient();
@@ -90,8 +85,8 @@ export default async function MeetingsPage() {
 
   const toValues = (m: MeetingWithCompany) => ({
     title: m.title,
-    starts_at: toLocalInput(m.starts_at),
-    ends_at: toLocalInput(m.ends_at),
+    starts_at: utcToLocal(m.starts_at),
+    ends_at: utcToLocal(m.ends_at),
     status: m.status,
     location: m.location ?? "",
     company_id: m.company_id ?? "",

@@ -23,8 +23,8 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"trigger\": \"schedule\" }",
-        "options": { "response": { "response": { "neverError": true } } }
+        "jsonBody": "={{ JSON.stringify({ userId: $env.EXEC_OS_USER_ID }) }}",
+        "options": {}
       },
       "id": "generate-brief",
       "name": "Generate brief",
@@ -38,6 +38,6 @@
       "main": [[{ "node": "Generate brief", "type": "main", "index": 0 }]]
     }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": { "executionOrder": "v1", "timezone": "Europe/London" },
   "active": false
 }

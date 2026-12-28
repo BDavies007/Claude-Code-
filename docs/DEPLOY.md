@@ -9,8 +9,8 @@ This guide covers the full path: Supabase setup → Vercel deploy → auth redir
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. **Database → Extensions**: enable `vector` (and confirm `pgcrypto`).
-3. **SQL Editor**: run `supabase/migrations/0001_init.sql`.
-4. *(Optional)* run `supabase/seed.sql` for the LightSummit demo data.
+3. **SQL Editor**: run every file in `supabase/migrations/`, in number order.
+4. Do **not** run `supabase/seed.sql`: it is local demo data with a public password.
 5. **Authentication → Providers → Email**: keep "Confirm email" on for
    production (users confirm via email), or off for a frictionless demo.
 6. **Project Settings → API**: copy the **Project URL** and **anon public** key.
@@ -54,8 +54,14 @@ Set these in **Vercel → Project → Settings → Environment Variables**
 > Without an AI key, the daily brief uses the built-in local generator — the
 > app is fully functional either way.
 
-> **Never** put the Supabase `service_role` key in Vercel env for this app —
-> it isn't used by any client/runtime code here.
+**Scheduled jobs and Google sync** also need these server-only values:
+
+| Variable                    | Notes                                                       |
+| --------------------------- | ----------------------------------------------------------- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Lets background jobs run without a session. Never expose it. |
+| `N8N_WEBHOOK_SECRET`        | Shared secret the scheduler sends                           |
+| `INTEGRATION_TOKEN_ENC_KEY` | 32-byte secret; required in production to store Google tokens |
+| `NEXT_PUBLIC_APP_TIMEZONE`  | Defaults to `Europe/London`                                 |
 
 ---
 
@@ -73,7 +79,7 @@ This lets email confirmation / OAuth callbacks return to the deployed app.
 ## 5. Verify
 
 1. Visit your deployment → you should be redirected to `/login`.
-2. Sign up (or use the seeded demo login) and land on the dashboard.
+2. Sign up and land on the dashboard.
 3. Open **Daily Brief → Generate brief** to confirm the AI endpoint works.
 
 ---
@@ -81,5 +87,5 @@ This lets email confirmation / OAuth callbacks return to the deployed app.
 ## Continuous integration
 
 Every push and pull request runs `.github/workflows/ci.yml`:
-**typecheck → lint → build**. Vercel builds each PR as a Preview Deployment and
+**typecheck → lint → test → build**. Vercel builds each PR as a Preview Deployment and
 promotes `main` to Production (`vercel.json → git.deploymentEnabled.main`).

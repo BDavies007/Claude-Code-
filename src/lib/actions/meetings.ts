@@ -9,6 +9,7 @@ import {
   list,
   type Values,
 } from "./helpers";
+import { localToUtc } from "@/lib/dates";
 import type { MeetingStatus } from "@/lib/types/database";
 
 function payload(v: Values) {
@@ -16,8 +17,8 @@ function payload(v: Values) {
     title: required(v.title, "Title"),
     status: (v.status || "scheduled") as MeetingStatus,
     location: str(v.location),
-    starts_at: required(v.starts_at, "Start time"),
-    ends_at: str(v.ends_at),
+    starts_at: localToUtc(required(v.starts_at, "Start time")),
+    ends_at: str(v.ends_at) ? localToUtc(v.ends_at) : null,
     attendees: list(v.attendees),
     agenda: str(v.agenda),
     notes: str(v.notes),

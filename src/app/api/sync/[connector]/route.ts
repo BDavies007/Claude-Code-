@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { runConnector } from "@/lib/integrations/orchestrator";
+import { authenticateScheduler } from "@/lib/scheduler-auth";
 import type { SyncConnector } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
@@ -26,19 +27,16 @@ export async function POST(
   }
 
   // ── Resolve the target user ──────────────────────────────────────
-  let userId: string | undefined;
-  const secret = request.headers.get("x-n8n-secret");
-  const expected = process.env.N8N_WEBHOOK_SECRET;
-
-  if (secret && expected && secret === expected) {
-    const body = await request.json().catch(() => ({}));
-    userId = body?.userId;
-    if (!userId) {
-      return NextResponse.json(
-        { ok: false, error: "userId is required for scheduled sync." },
-        { status: 400 },
-      );
-    }
+  let userId: string;
+  const scheduler = await authenticateScheduler(request);
+  if (scheduler.kind === "error") {
+    return NextResponse.json(
+      { ok: false, error: scheduler.error },
+      { status: scheduler.status },
+    );
+  }
+  if (scheduler.kind === "ok") {
+    userId = scheduler.userId;
   } else {
     const supabase = createClient();
     const {

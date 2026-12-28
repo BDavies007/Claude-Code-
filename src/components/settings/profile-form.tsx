@@ -73,7 +73,7 @@ export function ProfileForm({ fullName, title, companyName }: ProfileFormProps) 
             id="company_name"
             value={values.company_name}
             onChange={set("company_name")}
-            placeholder="LightSummit"
+            placeholder="Brightfield"
           />
         </div>
       </div>

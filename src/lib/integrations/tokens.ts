@@ -5,7 +5,7 @@ import crypto from "node:crypto";
  *
  * Set INTEGRATION_TOKEN_ENC_KEY to a 32-byte secret (hex, base64, or raw).
  * If it is unset we fall back to a clearly-marked plaintext form so local dev
- * works — never rely on that in production.
+ * works. In production an unset key is an error.
  */
 const ALGO = "aes-256-gcm";
 
@@ -22,7 +22,12 @@ function getKey(): Buffer | null {
 export function encryptToken(plain: string | null | undefined): string | null {
   if (!plain) return null;
   const key = getKey();
-  if (!key) return `plain:${plain}`;
+  if (!key) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("INTEGRATION_TOKEN_ENC_KEY must be set in production.");
+    }
+    return `plain:${plain}`;
+  }
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(ALGO, key, iv);
   const enc = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);

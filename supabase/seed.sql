@@ -1,12 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════
 -- Executive OS — seed data
 --
--- Seeds a fully-populated demo environment for the CEO of LightSummit,
--- a clean-tech company. Running this creates a demo auth user you can
+-- Seeds a fully-populated demo environment for the CEO of Brightfield,
+-- an invented clean-tech company. LOCAL DEVELOPMENT ONLY: its password is
+-- public, so never run this file against a hosted project. Running this creates a demo auth user you can
 -- log in as:
 --
---     email:    ceo@lightsummit.io
---     password: ExecutiveOS!2026
+--     email:    ceo@brightfield.example
+--     password: local-demo-only
 --
 -- The seed is idempotent-ish: it deletes prior demo data for the demo
 -- user before re-inserting, so it is safe to re-run in local dev.
@@ -27,8 +28,8 @@ values (
   '00000000-0000-0000-0000-0000000000c0',
   '00000000-0000-0000-0000-000000000000',
   'authenticated', 'authenticated',
-  'ceo@lightsummit.io',
-  crypt('ExecutiveOS!2026', gen_salt('bf')),
+  'ceo@brightfield.example',
+  crypt('local-demo-only', gen_salt('bf')),
   now(),
   '{"provider":"email","providers":["email"]}',
   '{"full_name":"Elena Marsh"}',
@@ -45,7 +46,7 @@ values (
   gen_random_uuid(),
   '00000000-0000-0000-0000-0000000000c0',
   '00000000-0000-0000-0000-0000000000c0',
-  '{"sub":"00000000-0000-0000-0000-0000000000c0","email":"ceo@lightsummit.io"}',
+  '{"sub":"00000000-0000-0000-0000-0000000000c0","email":"ceo@brightfield.example"}',
   'email',
   now(), now(), now()
 )
@@ -55,7 +56,7 @@ on conflict do nothing;
 insert into public.profiles (id, full_name, title, company_name)
 values (
   '00000000-0000-0000-0000-0000000000c0',
-  'Elena Marsh', 'Founder & CEO', 'LightSummit'
+  'Elena Marsh', 'Founder & CEO', 'Brightfield'
 )
 on conflict (id) do update
   set full_name = excluded.full_name,
@@ -77,17 +78,17 @@ delete from public.companies     where user_id = '00000000-0000-0000-0000-000000
 insert into public.companies (id, user_id, name, industry, website, location, size, description)
 values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c0',
-   'LightSummit', 'Clean Technology', 'https://lightsummit.io', 'Austin, TX', '120 employees',
-   'LightSummit builds modular solar-plus-storage microgrids that bring resilient clean power to commercial and community sites.'),
+   'Brightfield', 'Clean Technology', 'https://brightfield.example', 'Austin, TX', '120 employees',
+   'Brightfield builds modular solar-plus-storage microgrids that bring resilient clean power to commercial and community sites.'),
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000c0',
    'Helios Grid Partners', 'Energy Infrastructure', 'https://heliosgrid.example', 'Denver, CO', '400 employees',
-   'Utility-scale developer and prospective channel partner for LightSummit microgrid deployments.'),
+   'Utility-scale developer and prospective channel partner for Brightfield microgrid deployments.'),
   ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000c0',
    'Verdant Capital', 'Venture Capital', 'https://verdant.example', 'San Francisco, CA', '35 employees',
-   'Climate-focused growth fund; lead investor conversations for LightSummit Series B.'),
+   'Climate-focused growth fund; lead investor conversations for Brightfield Series B.'),
   ('00000000-0000-0000-0000-0000000000c4', '00000000-0000-0000-0000-0000000000c0',
    'Northwind Logistics', 'Logistics & Warehousing', 'https://northwind.example', 'Reno, NV', '2,500 employees',
-   'Large logistics operator piloting LightSummit microgrids across three distribution centres.');
+   'Large logistics operator piloting Brightfield microgrids across three distribution centres.');
 
 -- ── 4. Contacts ─────────────────────────────────────────────────────
 insert into public.contacts (user_id, company_id, full_name, role, email, phone, notes)
@@ -102,10 +103,10 @@ values
    'Dana Whitfield', 'Chief Operations Officer', 'dana.whitfield@northwind.example', '+1-775-555-0128',
    'Sponsor of the 3-site pilot. Cares most about uptime SLAs and installation timelines.'),
   ('00000000-0000-0000-0000-0000000000c0', '00000000-0000-0000-0000-0000000000c1',
-   'Sam Okafor', 'VP Engineering', 'sam.okafor@lightsummit.io', '+1-512-555-0119',
+   'Sam Okafor', 'VP Engineering', 'sam.okafor@brightfield.example', '+1-512-555-0119',
    'Owns the storage firmware roadmap and the Northwind deployment readiness.'),
   ('00000000-0000-0000-0000-0000000000c0', '00000000-0000-0000-0000-0000000000c1',
-   'Lena Alvarez', 'Chief Financial Officer', 'lena.alvarez@lightsummit.io', '+1-512-555-0155',
+   'Lena Alvarez', 'Chief Financial Officer', 'lena.alvarez@brightfield.example', '+1-512-555-0155',
    'Runs the Series B model and board reporting.');
 
 -- ── 5. Meetings ─────────────────────────────────────────────────────

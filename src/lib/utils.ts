@@ -1,50 +1,54 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { APP_TIMEZONE } from "@/lib/dates";
 
 /** Merge Tailwind class names, resolving conflicts (shadcn/ui convention). */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Format a currency amount, defaulting to USD. */
+/** Format a currency amount, defaulting to GBP. */
 export function formatCurrency(
   value: number | null | undefined,
-  currency = "USD",
+  currency = "GBP",
 ) {
   if (value == null) return "—";
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
   }).format(value);
 }
 
-/** Format an ISO date/timestamp as e.g. "Jul 4, 2026". */
+/** Format an ISO date/timestamp as e.g. "4 Jul 2026". */
 export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("en-GB", {
+    timeZone: APP_TIMEZONE,
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 }
 
-/** Format a timestamp as e.g. "Jul 4, 9:30 AM". */
+/** Format a timestamp as e.g. "4 Jul, 09:30". */
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("en-GB", {
+    timeZone: APP_TIMEZONE,
     month: "short",
     day: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
   });
 }
 
-/** Format a time only, e.g. "9:30 AM". */
+/** Format a time only, e.g. "09:30". */
 export function formatTime(value: string | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleTimeString("en-US", {
-    hour: "numeric",
+  return new Date(value).toLocaleTimeString("en-GB", {
+    timeZone: APP_TIMEZONE,
+    hour: "2-digit",
     minute: "2-digit",
   });
 }

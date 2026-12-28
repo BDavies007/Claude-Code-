@@ -29,7 +29,7 @@ shadcn/ui · Supabase (Postgres + Auth) · pgvector-ready schema**.
   fully mobile responsive.
 - **pgvector-ready** — every core table ships an `embedding vector(1536)` column
   and ANN indexes, ready for semantic search / AI retrieval.
-- **Seed data** — a fully-populated demo for the CEO of **LightSummit**, a
+- **Seed data** — a fully-populated demo for the CEO of **Brightfield**, a
   clean-tech company.
 
 ---
@@ -58,6 +58,7 @@ shadcn/ui · Supabase (Postgres + Auth) · pgvector-ready schema**.
 │   │   ├── dashboard/               # Stat & section cards
 │   │   ├── shared/                  # ResourceManager, PageHeader, badges…
 │   │   ├── daily-brief/  settings/
+│   ├── middleware.ts                # Session refresh + route protection
 │   ├── lib/
 │   │   ├── supabase/                # Browser, server & middleware clients
 │   │   ├── actions/                 # Typed server actions (CRUD)
@@ -67,9 +68,8 @@ shadcn/ui · Supabase (Postgres + Auth) · pgvector-ready schema**.
 │   │   ├── navigation.ts  utils.ts
 ├── supabase/
 │   ├── migrations/0001_init.sql     # Schema, enums, RLS, pgvector
-│   ├── seed.sql                     # LightSummit demo data
+│   ├── seed.sql                     # Brightfield demo data
 │   └── config.toml
-├── middleware.ts                    # Session refresh + route protection
 └── … config (tailwind, tsconfig, components.json, .env.example)
 ```
 
@@ -123,7 +123,8 @@ npm run db:reset     # applies migrations + seed data
 
 1. Open the **SQL Editor** in your Supabase dashboard.
 2. Run the contents of `supabase/migrations/0001_init.sql`.
-3. (Optional) Run `supabase/seed.sql` for the LightSummit demo data.
+
+> Never run `supabase/seed.sql` on a hosted project: its demo password is public.
 
 > The seed enables the `vector` extension. On hosted Supabase, enable
 > **Database → Extensions → vector** first if it isn't already on.
@@ -138,12 +139,11 @@ Open <http://localhost:3000>.
 
 ### 6. Sign in with the demo account
 
-If you loaded the seed data, sign in as the demo CEO (the login screen has a
-one-click **"Use demo CEO credentials"** button):
+If you loaded the seed data, sign in as the demo CEO (local only):
 
 ```
-Email:    ceo@lightsummit.io
-Password: ExecutiveOS!2026
+Email:    ceo@brightfield.example
+Password: local-demo-only
 ```
 
 Otherwise, create a new account from the login screen — a profile row and the
@@ -198,6 +198,7 @@ client generics for end-to-end type safety.
 | `npm run start`     | Start the production server   |
 | `npm run lint`      | ESLint                        |
 | `npm run typecheck` | TypeScript, no emit           |
+| `npm test`          | Unit tests (Vitest)           |
 | `npm run db:start`  | Start local Supabase (CLI)    |
 | `npm run db:reset`  | Apply migrations + seed (CLI) |
 
@@ -208,7 +209,7 @@ client generics for end-to-end type safety.
 Deploys cleanly to **Vercel** (Next.js auto-detected). See
 [`docs/DEPLOY.md`](docs/DEPLOY.md) for the full path — Supabase provisioning,
 environment variables, and auth redirect setup. Every push and PR runs CI
-(typecheck → lint → build) via `.github/workflows/ci.yml`.
+(typecheck → lint → test → build) via `.github/workflows/ci.yml`.
 
 ---
 

@@ -56,7 +56,7 @@ export default async function OpportunitiesPage() {
       ],
     },
     { name: "value", label: "Value", type: "number", placeholder: "250000" },
-    { name: "currency", label: "Currency", type: "text", defaultValue: "USD", placeholder: "USD" },
+    { name: "currency", label: "Currency", type: "text", defaultValue: "GBP", placeholder: "GBP" },
     { name: "probability", label: "Probability (%)", type: "number", placeholder: "0–100" },
     { name: "close_date", label: "Expected close", type: "date" },
     { name: "owner", label: "Owner", type: "text", placeholder: "Deal owner" },

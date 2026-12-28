@@ -1,7 +1,11 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { encryptToken } from "@/lib/integrations/tokens";
-import { allGoogleScopes } from "@/lib/integrations/registry";
+import {
+  OAUTH_STATE_COOKIE,
+  verifyOAuthState,
+} from "@/lib/integrations/google/oauth-state";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +22,16 @@ export async function GET(request: Request) {
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
 
-  const settings = (msg: string) =>
-    NextResponse.redirect(`${origin}/settings?integration=google&${msg}`);
+  const settings = (msg: string) => {
+    const response = NextResponse.redirect(
+      `${origin}/settings?integration=google&${msg}`,
+    );
+    response.cookies.set(OAUTH_STATE_COOKIE, "", {
+      maxAge: 0,
+      path: "/api/integrations/google",
+    });
+    return response;
+  };
 
   if (oauthError) return settings(`error=${encodeURIComponent(oauthError)}`);
   if (!code) return settings("error=missing_code");
@@ -30,8 +42,9 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(`${origin}/login`);
 
-  // Verify the state matches the signed-in user (CSRF / mix-up protection).
-  if (state && state !== user.id) return settings("error=state_mismatch");
+  // The state must be the one we issued to this browser for this user.
+  const issued = cookies().get(OAUTH_STATE_COOKIE)?.value;
+  if (!verifyOAuthState(state, issued, user.id)) return settings("error=state_mismatch");
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -65,7 +78,8 @@ export async function GET(request: Request) {
         user_id: user.id,
         provider: "google",
         email: user.email ?? null,
-        scopes: allGoogleScopes(),
+        // What was granted, which can be less than what was requested.
+        scopes: String(token.scope ?? "").split(" ").filter(Boolean),
         access_token: encryptToken(token.access_token),
         // Google only returns a refresh_token on first consent; keep any prior.
         refresh_token: token.refresh_token

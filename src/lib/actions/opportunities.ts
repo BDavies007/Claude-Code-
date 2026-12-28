@@ -18,7 +18,7 @@ function payload(v: Values) {
     name: required(v.name, "Name"),
     stage: (v.stage || "prospect") as OpportunityStage,
     value: num(v.value),
-    currency: str(v.currency) || "USD",
+    currency: str(v.currency) || "GBP",
     probability: int(v.probability),
     close_date: date(v.close_date),
     owner: str(v.owner),

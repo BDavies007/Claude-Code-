@@ -20,8 +20,7 @@ n8n (schedule / webhook)  ──HTTP POST──▶  Executive OS API  ──▶ 
 | `POST /api/sync/gmail`         | Triage Gmail → suggestions               | `x-n8n-secret` header   |
 | `POST /api/daily-brief`        | Generate the 07:00 brief                 | `x-n8n-secret` header   |
 
-Each request body carries `{ "userId": "<uuid>" }` (n8n iterates connected
-users). The app authenticates the shared secret, then runs the connector for
+Each request body carries `{ "userId": "<uuid>" }`, taken from `EXEC_OS_USER_ID`. The app authenticates the shared secret, then runs the connector for
 that user with the same code a manual "Sync now" uses.
 
 > Phase 0 ships the connect flow, schema, and orchestrator scaffolding. The
@@ -42,6 +41,7 @@ that user with the same code a manual "Sync now" uses.
 3. **Set credentials / variables** in n8n:
    - `EXEC_OS_BASE_URL` — your app URL (e.g. `https://your-app.vercel.app`)
    - `N8N_WEBHOOK_SECRET` — must match the app's env of the same name
+   - `EXEC_OS_USER_ID` — the user to run for (Supabase → Authentication → Users)
 4. **Set the matching secret in the app** (Vercel / `.env.local`):
    ```env
    N8N_WEBHOOK_SECRET=<same-value-as-in-n8n>
@@ -52,7 +52,8 @@ that user with the same code a manual "Sync now" uses.
 ## Workflows
 
 - **`workflows/google-sync.json`** — schedule trigger (every 15 min) → fan out
-  to `/api/sync/gcal`, `/api/sync/gdrive`, `/api/sync/gmail`.
+  to `/api/sync/gcal`. The Drive and Gmail steps are disabled until those
+  connectors are live.
 - **`workflows/daily-brief.json`** — schedule trigger (07:00 daily) →
   `/api/daily-brief`.
 

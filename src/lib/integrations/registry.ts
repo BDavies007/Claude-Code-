@@ -60,14 +60,19 @@ export const CONNECTORS: ConnectorMeta[] = [
   },
 ];
 
-/** All scopes to request in a single Google grant (incremental authorization). */
+/**
+ * Scopes to request from Google: only what the live connectors use. Turning a
+ * connector on adds its scope, and the user reconnects to grant it.
+ */
 export function allGoogleScopes(): string[] {
   const base = [
     "openid",
     "email",
     "https://www.googleapis.com/auth/userinfo.email",
   ];
-  const connectorScopes = CONNECTORS.flatMap((c) => c.scopes);
+  const connectorScopes = CONNECTORS.filter((c) => c.live).flatMap(
+    (c) => c.scopes,
+  );
   return Array.from(new Set([...base, ...connectorScopes]));
 }
 

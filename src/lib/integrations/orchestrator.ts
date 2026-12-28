@@ -53,7 +53,7 @@ export async function runConnector(
       cursor: state?.cursor ?? null,
     });
 
-    await svc.from("sync_state").upsert(
+    const { error: cursorError } = await svc.from("sync_state").upsert(
       {
         user_id: userId,
         connector: key,
@@ -64,6 +64,7 @@ export async function runConnector(
       },
       { onConflict: "user_id,connector" },
     );
+    if (cursorError) throw new Error(cursorError.message);
 
     if (run) {
       await svc

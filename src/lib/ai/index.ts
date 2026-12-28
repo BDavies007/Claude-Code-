@@ -1,4 +1,5 @@
 import type { AiProvider, BriefContext, BriefResult } from "./types";
+import { anthropic, claudeDefaults, finalText } from "./claude";
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 
 export type { BriefContext, BriefResult } from "./types";
@@ -17,18 +18,26 @@ export function getProvider(): AiProvider {
 export async function generateDailyBrief(
   ctx: BriefContext,
 ): Promise<BriefResult> {
+  const provider = getProvider();
   try {
-    return await getProvider().generateBrief(ctx);
-  } catch {
-    // Never fail the page on an AI hiccup — degrade to the local brief.
-    return mockProvider.generateBrief(ctx);
+    return await provider.generateBrief(ctx);
+  } catch (err) {
+    // Still give a usable brief, but say that the AI one failed and why.
+    const reason = err instanceof Error ? err.message : "unknown error";
+    console.error(`[daily-brief] ${provider.name} failed: ${reason}`);
+    const fallback = await mockProvider.generateBrief(ctx);
+    return {
+      ...fallback,
+      warning: `The AI brief failed (${reason}), so this is the basic version.`,
+    };
   }
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────
 function safeParse(text: string, provider: string): BriefResult {
   const match = text.match(/\{[\s\S]*\}/);
-  const json = match ? JSON.parse(match[0]) : {};
+  if (!match) throw new Error("the reply was not in the expected format");
+  const json = JSON.parse(match[0]);
   return {
     headline: json.headline ?? "Your executive brief",
     summary: json.summary ?? "",
@@ -41,23 +50,13 @@ function safeParse(text: string, provider: string): BriefResult {
 const anthropicProvider: AiProvider = {
   name: "anthropic",
   async generateBrief(ctx) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY!,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5",
-        max_tokens: 1024,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: buildUserPrompt(ctx) }],
-      }),
+    const message = await anthropic().beta.messages.create({
+      ...claudeDefaults(),
+      max_tokens: 16000,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: buildUserPrompt(ctx) }],
     });
-    if (!res.ok) throw new Error(`Anthropic error ${res.status}`);
-    const data = await res.json();
-    const text = data?.content?.[0]?.text ?? "{}";
+    const text = finalText(message);
     return safeParse(text, "anthropic");
   },
 };

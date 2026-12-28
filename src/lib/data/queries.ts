@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { todayISO } from "@/lib/dates";
 import type { FieldOption } from "@/components/shared/resource-manager";
 
 /** Company options for `<select>` fields, prefixed with a "none" choice. */
@@ -17,7 +18,7 @@ export async function getCompanyOptions(): Promise<FieldOption[]> {
 /** Aggregate counts + slices used by the dashboard. */
 export async function getDashboardData() {
   const supabase = createClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
 
   const [
     tasks,
@@ -35,6 +36,7 @@ export async function getDashboardData() {
     supabase
       .from("meetings")
       .select("*, company:companies(*)")
+      .neq("status", "cancelled")
       .gte("starts_at", new Date().toISOString())
       .order("starts_at", { ascending: true })
       .limit(5),

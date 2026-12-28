@@ -23,8 +23,8 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"trigger\": \"schedule\" }",
-        "options": { "response": { "response": { "neverError": true } } }
+        "jsonBody": "={{ JSON.stringify({ userId: $env.EXEC_OS_USER_ID }) }}",
+        "options": {}
       },
       "id": "sync-gcal",
       "name": "Sync Calendar",
@@ -44,11 +44,12 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"trigger\": \"schedule\" }",
-        "options": { "response": { "response": { "neverError": true } } }
+        "jsonBody": "={{ JSON.stringify({ userId: $env.EXEC_OS_USER_ID }) }}",
+        "options": {}
       },
       "id": "sync-gdrive",
       "name": "Sync Drive",
+      "disabled": true,
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [520, 300]
@@ -65,11 +66,12 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"trigger\": \"schedule\" }",
-        "options": { "response": { "response": { "neverError": true } } }
+        "jsonBody": "={{ JSON.stringify({ userId: $env.EXEC_OS_USER_ID }) }}",
+        "options": {}
       },
       "id": "sync-gmail",
       "name": "Triage Gmail",
+      "disabled": true,
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [520, 420]
@@ -86,6 +88,6 @@
       ]
     }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": { "executionOrder": "v1", "timezone": "Europe/London" },
   "active": false
 }

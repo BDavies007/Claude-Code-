@@ -43,9 +43,8 @@ export const calendarConnector: Connector = {
     let syncToken = ctx.cursor ?? undefined;
     let nextSyncToken: string | null = ctx.cursor ?? null;
     let upserts = 0;
-    let usedFullSync = false;
 
-    do {
+    for (;;) {
       const params = new URLSearchParams({
         singleEvents: "true",
         showDeleted: "true",
@@ -55,13 +54,12 @@ export const calendarConnector: Connector = {
       if (syncToken) {
         params.set("syncToken", syncToken);
       } else {
-        // Full sync path: bounded window, ordered.
-        usedFullSync = true;
+        // Full sync: a bounded window. No orderBy, because Google then leaves
+        // out the nextSyncToken that later incremental runs depend on.
         const timeMin = new Date(
           Date.now() - LOOKBACK_DAYS * 86_400_000,
         ).toISOString();
         params.set("timeMin", timeMin);
-        params.set("orderBy", "startTime");
       }
 
       const { status, json } = await googleGet(
@@ -69,7 +67,7 @@ export const calendarConnector: Connector = {
         `${CAL_BASE}?${params.toString()}`,
       );
 
-      // 410 Gone → the syncToken expired. Reset and restart a full sync once.
+      // 410 Gone → the syncToken expired. Drop it and restart as a full sync.
       if (status === 410 && syncToken) {
         syncToken = undefined;
         pageToken = undefined;
@@ -87,11 +85,10 @@ export const calendarConnector: Connector = {
 
       pageToken = json?.nextPageToken;
       if (json?.nextSyncToken) nextSyncToken = json.nextSyncToken;
-    } while (pageToken);
+      if (!pageToken) break;
+    }
 
-    // On a full sync the syncToken only arrives on the final page; keep prior
-    // cursor if Google didn't return a fresh one.
-    void usedFullSync;
+    // The next syncToken only arrives on the final page.
     return { cursor: nextSyncToken, upserts };
   },
 };
@@ -102,21 +99,24 @@ async function upsertEvent(
   userId: string,
   event: GCalEvent,
 ): Promise<number> {
-  const { data: link } = await svc
+  const { data: link, error: linkError } = await svc
     .from("external_links")
     .select("entity_id")
     .eq("user_id", userId)
     .eq("source", "gcal")
     .eq("external_id", event.id)
     .maybeSingle();
+  if (linkError) throw new Error(linkError.message);
 
   // Cancelled events: mark an existing meeting cancelled; ignore unknown ones.
   if (event.status === "cancelled") {
     if (link) {
-      await svc
+      const { error } = await svc
         .from("meetings")
         .update({ status: "cancelled" })
+        .eq("user_id", userId)
         .eq("id", link.entity_id);
+      if (error) throw new Error(error.message);
       return 1;
     }
     return 0;
@@ -126,7 +126,12 @@ async function upsertEvent(
   if (!normalized) return 0;
 
   if (link) {
-    await svc.from("meetings").update(normalized).eq("id", link.entity_id);
+    const { error } = await svc
+      .from("meetings")
+      .update(normalized)
+      .eq("user_id", userId)
+      .eq("id", link.entity_id);
+    if (error) throw new Error(error.message);
     return 1;
   }
 
@@ -139,7 +144,7 @@ async function upsertEvent(
     throw new Error(error?.message ?? "Failed to insert meeting.");
   }
 
-  await svc.from("external_links").insert({
+  const { error: insertLinkError } = await svc.from("external_links").insert({
     user_id: userId,
     provider: "google",
     source: "gcal",
@@ -148,6 +153,11 @@ async function upsertEvent(
     entity_id: inserted.id,
     raw: event as unknown as Record<string, unknown>,
   });
+  if (insertLinkError) {
+    // Without its link the next run would add this meeting a second time.
+    await svc.from("meetings").delete().eq("user_id", userId).eq("id", inserted.id);
+    throw new Error(insertLinkError.message);
+  }
 
   return 1;
 }

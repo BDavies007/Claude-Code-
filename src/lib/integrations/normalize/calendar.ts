@@ -1,4 +1,5 @@
 import type { Meeting, MeetingStatus } from "@/lib/types/database";
+import { localToUtc } from "@/lib/dates";
 
 /**
  * Minimal shape of a Google Calendar event (the fields we consume).
@@ -25,7 +26,7 @@ export type MeetingUpsert = Pick<
 function eventTime(t?: { dateTime?: string; date?: string }): string | null {
   if (!t) return null;
   if (t.dateTime) return new Date(t.dateTime).toISOString();
-  if (t.date) return new Date(t.date + "T00:00:00").toISOString();
+  if (t.date) return localToUtc(`${t.date}T00:00`);
   return null;
 }
 

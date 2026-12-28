@@ -62,12 +62,6 @@ export default function LoginPage() {
     }
   }
 
-  function useDemo() {
-    setEmail("ceo@lightsummit.io");
-    setPassword("ExecutiveOS!2026");
-    setMode("signin");
-  }
-
   return (
     <div className="app-canvas grid min-h-screen lg:grid-cols-2">
       {/* Brand / value panel */}
@@ -190,15 +184,6 @@ export default function LoginPage() {
                 ? "No account? Create one"
                 : "Already have an account? Sign in"}
             </button>
-            <div>
-              <button
-                type="button"
-                onClick={useDemo}
-                className="text-electric-400 transition-colors hover:text-electric-500"
-              >
-                Use demo CEO credentials →
-              </button>
-            </div>
           </div>
         </div>
       </div>

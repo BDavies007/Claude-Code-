@@ -18,6 +18,7 @@ export function RegenerateButton({ hasBrief }: { hasBrief: boolean }) {
       const res = await fetch("/api/daily-brief", { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed to generate brief.");
+      if (data.brief?.warning) setError(data.brief.warning);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -36,7 +37,7 @@ export function RegenerateButton({ hasBrief }: { hasBrief: boolean }) {
         )}
         {hasBrief ? "Regenerate brief" : "Generate brief"}
       </Button>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="max-w-xs text-right text-xs text-red-400">{error}</p>}
     </div>
   );
 }

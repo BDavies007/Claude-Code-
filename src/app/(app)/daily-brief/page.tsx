@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RegenerateButton } from "@/components/daily-brief/regenerate-button";
 import { formatCurrency, formatTime, formatDate } from "@/lib/utils";
+import { APP_TIMEZONE } from "@/lib/dates";
 import { RiskLevelBadge } from "@/components/shared/status-badges";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,8 @@ export default async function DailyBriefPage() {
     await getDashboardData();
 
   const firstName = (profile?.full_name ?? "").split(" ")[0] || "there";
-  const dateLabel = new Date().toLocaleDateString("en-US", {
+  const dateLabel = new Date().toLocaleDateString("en-GB", {
+            timeZone: APP_TIMEZONE,
     weekday: "long",
     month: "long",
     day: "numeric",

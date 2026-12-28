@@ -24,6 +24,8 @@ export interface BriefResult {
   highlights: string[];
   /** Which provider produced this brief: "anthropic" | "openai" | "mock". */
   provider: string;
+  /** Set when the AI provider failed and the local version was used. */
+  warning?: string;
 }
 
 export interface AiProvider {
